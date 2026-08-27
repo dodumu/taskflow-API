@@ -22,9 +22,13 @@ taskflow-api/
 │   └── tasks.go               task CRUD
 ├── middleware/
 │   └── auth.go               RequireAuth — checks the session cookie
-└── utils/
-    ├── password.go           bcrypt hashing helpers
-    └── session_id.go          crypto/rand session ID generator
+├── utils/
+│   ├── password.go           bcrypt hashing helpers
+│   └── session_id.go          crypto/rand session ID generator
+└── static/                  the frontend — served directly by main.go
+    ├── index.html
+    ├── styles.css
+    └── app.js
 ```
 
 ## Running it
@@ -34,8 +38,31 @@ go mod tidy   # downloads golang.org/x/crypto and modernc.org/sqlite
 go run .
 ```
 
+Then open **http://localhost:8080** in a browser — the Go server
+serves `static/` at `/` and the API at the same origin, so there's no
+CORS setup and the session cookie just works.
+
 The server listens on `:8080` and creates `taskflow.db` in the working
 directory on first run.
+
+## Frontend
+
+Plain HTML/CSS/JS, no build step and no framework — `static/app.js`
+talks to the API with `fetch(..., { credentials: "include" })` so the
+session cookie rides along automatically.
+
+- **Register / log in** — tabs on one card; registering chains straight
+  into a login call so it feels like one step.
+- **GET /me** (new) — lets the page ask "who am I?" on load, so a
+  refresh doesn't bounce a logged-in user back to the login screen.
+- **Board view** — tasks are grouped into Pending / In progress / Done
+  columns, matching the `status` field's real flow rather than a flat
+  list.
+- **Flow bar** — the thin bar in the header is done-tasks ÷ total —
+  the one visual signature tying back to "TaskFlow."
+- Changing a task's status or editing it sends a full `PUT /tasks/{id}`
+  body (current values merged with the change) — the backend replaces
+  all mutable fields at once, it doesn't support partial updates.
 
 ## Endpoints
 
@@ -68,7 +95,9 @@ curl -b cookies.txt localhost:8080/tasks
 ## Things worth revisiting as you learn
 
 - **No input length/format validation yet** — e.g. `status` and
-  `priority` accept any string, not just an allowed set.
+  `priority` accept any string, not just an allowed set (the frontend
+  only ever sends the three valid statuses, but the API itself doesn't
+  enforce that).
 - **No rate limiting on /login** — nothing currently stops a brute-force
   password-guessing loop.
 - **DeleteExpiredSessions is never called** — it exists in
@@ -77,3 +106,7 @@ curl -b cookies.txt localhost:8080/tasks
   do it).
 - **Single global `*sql.DB`** — fine here, but worth understanding *why*
   it's safe (connection pooling) once you're past the basics.
+- **No client-side route protection beyond the cookie** — anyone can
+  view `index.html`'s markup; every real check happens API-side via
+  `RequireAuth`, which is the correct place for it, but worth being able
+  to explain why in an interview.

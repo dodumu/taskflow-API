@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TaskFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<header id="app-header" class="app-header" hidden>
+  <div class="brand">Task<span class="brand-accent">Flow</span></div>
+  <div class="flow-bar" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="flow-bar-fill" id="flow-bar-fill"></div>
+  </div>
+  <div class="user-info">
+    <span class="username-pill" id="username-display"></span>
+    <button id="logout-btn" class="btn btn-ghost">Log out</button>
+  </div>
+</header>
+
+<main id="auth-view" class="auth-view">
+  <div class="auth-card">
+    <h1 class="auth-title">Task<span class="brand-accent">Flow</span></h1>
+    <p class="tagline">Every task moves through one path: pending → in progress → done.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="login" role="tab" aria-selected="true">Log in</button>
+      <button class="tab" data-tab="register" role="tab" aria-selected="false">Register</button>
+    </div>
+
+    <form id="login-form" class="auth-form">
+      <label for="login-username">Username</label>
+      <input id="login-username" name="username" type="text" autocomplete="username" required />
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+      <button type="submit" class="btn btn-primary">Log in</button>
+    </form>
+
+    <form id="register-form" class="auth-form" hidden>
+      <label for="register-username">Username</label>
+      <input id="register-username" name="username" type="text" autocomplete="username" required />
+      <label for="register-password">Password</label>
+      <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="6" required />
+      <button type="submit" class="btn btn-primary">Create account</button>
+    </form>
+
+    <p id="auth-error" class="error-text" hidden></p>
+  </div>
+</main>
+
+<main id="app-view" class="app-view" hidden>
+  <section class="composer">
+    <form id="task-form" class="task-form">
+      <input name="title" placeholder="What needs doing?" required maxlength="120" />
+      <textarea name="description" placeholder="Details (optional)" rows="1"></textarea>
+      <select name="priority" aria-label="Priority">
+        <option value="low">Low priority</option>
+        <option value="medium" selected>Medium priority</option>
+        <option value="high">High priority</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Add task</button>
+    </form>
+  </section>
+
+  <section class="board">
+    <div class="column" data-status="pending">
+      <h2>Pending <span class="count" id="count-pending">0</span></h2>
+      <div class="cards" id="cards-pending"></div>
+    </div>
+    <div class="column" data-status="in-progress">
+      <h2>In progress <span class="count" id="count-in-progress">0</span></h2>
+      <div class="cards" id="cards-in-progress"></div>
+    </div>
+    <div class="column" data-status="done">
+      <h2>Done <span class="count" id="count-done">0</span></h2>
+      <div class="cards" id="cards-done"></div>
+    </div>
+  </section>
+
+  <p class="empty-state" id="empty-state" hidden>Nothing here yet — add your first task above.</p>
+</main>
+
+<template id="card-template">
+  <article class="card">
+    <div class="card-view">
+      <div class="card-top">
+        <span class="priority-dot"></span>
+        <h3 class="card-title"></h3>
+      </div>
+      <p class="card-desc"></p>
+      <div class="card-meta">
+        <span class="card-date"></span>
+      </div>
+      <div class="card-actions">
+        <select class="status-select" aria-label="Status">
+          <option value="pending">Pending</option>
+          <option value="in-progress">In progress</option>
+          <option value="done">Done</option>
+        </select>
+        <button type="button" class="btn btn-ghost edit-btn">Edit</button>
+        <button type="button" class="btn btn-danger delete-btn">Delete</button>
+      </div>
+    </div>
+    <form class="card-edit" hidden>
+      <input class="edit-title" required maxlength="120" />
+      <textarea class="edit-desc" rows="2"></textarea>
+      <select class="edit-priority">
+        <option value="low">Low priority</option>
+        <option value="medium">Medium priority</option>
+        <option value="high">High priority</option>
+      </select>
+      <div class="card-edit-actions">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-ghost cancel-edit-btn">Cancel</button>
+      </div>
+    </form>
+  </article>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -110,3 +110,7 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusOK)
 }
+
+// Me handles GET /me — lets the frontend ask "who am I, if anyone?" on
+// page load, so a refresh doesn't force the user back to the login
+// screen while their session cookie is still valid.

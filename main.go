@@ -17,10 +17,17 @@ func main() {
 
 	mux := http.NewServeMux()
 
+	// Serve the frontend as static files. This is registered on the
+	// catch-all "/" pattern, which Go's ServeMux treats as lowest
+	// priority — every more specific pattern below (like "GET /tasks")
+	// still wins for its exact path, so there's no conflict.
+	mux.Handle("/", http.FileServer(http.Dir("static")))
+
 	// Auth routes — no session required to reach these.
 	mux.HandleFunc("POST /register", handlers.Register)
 	mux.HandleFunc("POST /login", handlers.Login)
 	mux.HandleFunc("POST /logout", handlers.Logout)
+	mux.HandleFunc("GET /me", middleware.RequireAuth(handlers.Me))
 
 	// Task routes — every one requires a valid session, enforced by
 	// wrapping each handler in middleware.RequireAuth.
