@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -26,6 +27,13 @@ type registerInput struct {
 
 const sessionDuration = 24 * time.Hour
 
+// secureCookies returns true when the application is running in
+// production. Render serves the application over HTTPS, so cookies
+// should only be sent over secure connections there.
+func secureCookies() bool {
+	return os.Getenv("ENV") == "production"
+}
+
 // Register handles POST /register — creates a new user account.
 func Register(w http.ResponseWriter, r *http.Request) {
 	var in registerInput
@@ -43,6 +51,7 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "username, password, first name, last name, email, and date of birth are all required", http.StatusBadRequest)
 		return
 	}
+
 	// A real email validator is a much bigger rabbit hole than it looks
 	// (see: RFC 5322). This just catches obvious typos, not every
 	// invalid address — the only real verification is that the address
@@ -51,11 +60,13 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "that doesn't look like a valid email address", http.StatusBadRequest)
 		return
 	}
+
 	dob, err := time.Parse("2006-01-02", in.DateOfBirth)
 	if err != nil {
 		http.Error(w, "date of birth must be in YYYY-MM-DD format", http.StatusBadRequest)
 		return
 	}
+
 	if dob.After(time.Now()) {
 		http.Error(w, "date of birth can't be in the future", http.StatusBadRequest)
 		return
@@ -67,7 +78,14 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id, err := database.CreateUser(in.Username, hash, in.FirstName, in.LastName, in.Email, in.DateOfBirth)
+	id, err := database.CreateUser(
+		in.Username,
+		hash,
+		in.FirstName,
+		in.LastName,
+		in.Email,
+		in.DateOfBirth,
+	)
 	if err != nil {
 		// Most likely cause: the UNIQUE constraint on username or email fired.
 		http.Error(w, "that username or email is already taken", http.StatusConflict)
@@ -108,6 +126,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	expiresAt := time.Now().Add(sessionDuration)
+
 	if err := database.CreateSession(sessionID, user.ID, expiresAt); err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
@@ -117,7 +136,8 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		Name:     "session_id",
 		Value:    sessionID,
 		Expires:  expiresAt,
-		HttpOnly: true,                 // JavaScript on the page can't read this cookie
+		HttpOnly: true,                 // JavaScript cannot read this cookie
+		Secure:   secureCookies(),      // HTTPS only in production
 		SameSite: http.SameSiteLaxMode, // basic CSRF mitigation
 		Path:     "/",
 	})
@@ -136,8 +156,10 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{
 		Name:     "session_id",
 		Value:    "",
-		Expires:  time.Unix(0, 0), // in the past → browser deletes it immediately
+		Expires:  time.Unix(0, 0),
 		HttpOnly: true,
+		Secure:   secureCookies(),
+		SameSite: http.SameSiteLaxMode,
 		Path:     "/",
 	})
 
