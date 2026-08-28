@@ -1,142 +1,36 @@
-// TaskFlow frontend — talks to the Go API served from the same origin,
-// so no CORS setup is needed and the session cookie just works.
+// Logic for dashboard.html. Guards the page behind a valid session,
+// then handles everything task-related.
 
 const STATUSES = ["pending", "in-progress", "done"];
-
 let tasksById = new Map();
 
-// ---------- tiny fetch wrapper ----------
+// ---------- session guard ----------
+// This page only renders anything once we know who's logged in. If
+// there's no valid session cookie, there's nothing to protect the
+// dashboard's contents from a curious visitor — the real protection is
+// server-side (every /tasks request still requires the cookie) — but
+// bouncing straight to /login.html keeps the experience honest.
 
-async function api(path, options = {}) {
-  const res = await fetch(path, {
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
-  return res;
-}
-
-function showToast(message) {
-  const toast = document.getElementById("toast");
-  toast.textContent = message;
-  toast.hidden = false;
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => { toast.hidden = true; }, 3500);
-}
-
-// ---------- view switching ----------
-
-function showAuth() {
-  document.getElementById("app-header").hidden = true;
-  document.getElementById("app-view").hidden = true;
-  document.getElementById("auth-view").hidden = false;
-}
-
-function showApp(user) {
-  document.getElementById("auth-view").hidden = true;
-  document.getElementById("app-header").hidden = false;
-  document.getElementById("app-view").hidden = false;
+async function guardPage() {
+  const user = await getSession();
+  if (!user) {
+    window.location.href = "/login.html";
+    return;
+  }
   document.getElementById("username-display").textContent = "@" + user.username;
   loadTasks();
 }
 
-// ---------- session bootstrap ----------
-
-async function checkSession() {
-  try {
-    const res = await api("/me");
-    if (res.ok) {
-      showApp(await res.json());
-      return;
-    }
-  } catch (_) { /* fall through to auth */ }
-  showAuth();
-}
-
-// ---------- auth forms ----------
-
-function setupAuthTabs() {
-  const tabs = document.querySelectorAll(".tab");
-  const loginForm = document.getElementById("login-form");
-  const registerForm = document.getElementById("register-form");
-
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      tabs.forEach((t) => { t.classList.remove("active"); t.setAttribute("aria-selected", "false"); });
-      tab.classList.add("active");
-      tab.setAttribute("aria-selected", "true");
-      const isLogin = tab.dataset.tab === "login";
-      loginForm.hidden = !isLogin;
-      registerForm.hidden = isLogin;
-      hideAuthError();
-    });
-  });
-}
-
-function showAuthError(message) {
-  const el = document.getElementById("auth-error");
-  el.textContent = message;
-  el.hidden = false;
-}
-
-function hideAuthError() {
-  document.getElementById("auth-error").hidden = true;
-}
-
-async function handleLogin(e) {
-  e.preventDefault();
-  hideAuthError();
-  const form = e.target;
-  const body = JSON.stringify({
-    username: form.username.value.trim(),
-    password: form.password.value,
-  });
-
-  const res = await api("/login", { method: "POST", body });
-  if (!res.ok) {
-    showAuthError(await res.text() || "Invalid username or password.");
-    return;
-  }
-  form.reset();
-  checkSession();
-}
-
-async function handleRegister(e) {
-  e.preventDefault();
-  hideAuthError();
-  const form = e.target;
-  const username = form.username.value.trim();
-  const password = form.password.value;
-
-  const res = await api("/register", { method: "POST", body: JSON.stringify({ username, password }) });
-  if (!res.ok) {
-    showAuthError(await res.text() || "Could not create that account.");
-    return;
-  }
-
-  // Register doesn't log you in — chain a login with the same
-  // credentials so the flow feels like one step to the user.
-  const loginRes = await api("/login", { method: "POST", body: JSON.stringify({ username, password }) });
-  if (!loginRes.ok) {
-    showAuthError("Account created — please log in.");
-    document.querySelector('.tab[data-tab="login"]').click();
-    return;
-  }
-  form.reset();
-  checkSession();
-}
-
 async function handleLogout() {
   await api("/logout", { method: "POST" });
-  tasksById.clear();
-  showAuth();
+  window.location.href = "/";
 }
 
 // ---------- tasks ----------
 
 async function loadTasks() {
   const res = await api("/tasks");
-  if (res.status === 401) { showAuth(); return; }
+  if (res.status === 401) { window.location.href = "/login.html"; return; }
   if (!res.ok) { showToast("Couldn't load tasks."); return; }
 
   const tasks = await res.json();
@@ -270,9 +164,6 @@ async function deleteTask(id) {
 
 // ---------- wire up ----------
 
-document.getElementById("login-form").addEventListener("submit", handleLogin);
-document.getElementById("register-form").addEventListener("submit", handleRegister);
 document.getElementById("logout-btn").addEventListener("click", handleLogout);
 document.getElementById("task-form").addEventListener("submit", createTask);
-setupAuthTabs();
-checkSession();
+guardPage();

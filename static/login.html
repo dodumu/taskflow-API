@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sign in — TaskFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<main class="auth-view">
+  <div class="auth-card">
+    <a href="/" class="brand auth-brand-link">Task<span class="brand-accent">Flow</span></a>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="tagline">Sign in to see your board.</p>
+
+    <form id="login-form" class="auth-form">
+      <label for="login-username">Username</label>
+      <input id="login-username" name="username" type="text" autocomplete="username" required />
+      <label for="login-password">Password</label>
+      <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+      <button type="submit" class="btn btn-primary">Sign in</button>
+    </form>
+
+    <p id="auth-error" class="error-text" hidden></p>
+
+    <p class="auth-switch">No account yet? <a href="/register.html">Create one</a></p>
+  </div>
+</main>
+
+<script src="common.js"></script>
+<script src="auth.js"></script>
+<script>initLoginPage();</script>
+</body>
+</html>

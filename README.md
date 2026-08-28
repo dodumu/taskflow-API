@@ -26,9 +26,14 @@ taskflow-api/
 │   ├── password.go           bcrypt hashing helpers
 │   └── session_id.go          crypto/rand session ID generator
 └── static/                  the frontend — served directly by main.go
-    ├── index.html
-    ├── styles.css
-    └── app.js
+    ├── index.html            landing page (description + sign in / sign up)
+    ├── login.html
+    ├── register.html
+    ├── dashboard.html         the board (post-login)
+    ├── common.js              shared fetch wrapper + session check
+    ├── auth.js                login/register form logic
+    ├── dashboard.js           board logic (CRUD, rendering)
+    └── styles.css
 ```
 
 ## Running it
@@ -47,14 +52,19 @@ directory on first run.
 
 ## Frontend
 
-Plain HTML/CSS/JS, no build step and no framework — `static/app.js`
-talks to the API with `fetch(..., { credentials: "include" })` so the
-session cookie rides along automatically.
+Plain HTML/CSS/JS, no build step and no framework — four real pages
+instead of one script juggling hidden `<div>`s:
 
-- **Register / log in** — tabs on one card; registering chains straight
-  into a login call so it feels like one step.
-- **GET /me** (new) — lets the page ask "who am I?" on load, so a
-  refresh doesn't bounce a logged-in user back to the login screen.
+- **`index.html`** — a landing page describing the app, with Sign in /
+  Create account links. If a visitor already has a valid session
+  cookie, it redirects straight to the dashboard.
+- **`login.html`** / **`register.html`** — one form each. Registering
+  chains straight into a login call, then redirects to the dashboard,
+  so it feels like one step even though the backend keeps them as two
+  separate endpoints.
+- **`dashboard.html`** — the board. On load it calls `GET /me`; if
+  that fails (no valid session), it redirects to `/login.html` before
+  rendering anything.
 - **Board view** — tasks are grouped into Pending / In progress / Done
   columns, matching the `status` field's real flow rather than a flat
   list.
@@ -63,6 +73,10 @@ session cookie rides along automatically.
 - Changing a task's status or editing it sends a full `PUT /tasks/{id}`
   body (current values merged with the change) — the backend replaces
   all mutable fields at once, it doesn't support partial updates.
+
+`common.js` holds the one thing every page needs (`api()`, a toast
+helper, and `getSession()`); `auth.js` and `dashboard.js` each hold
+logic specific to their pages.
 
 ## Endpoints
 
@@ -107,6 +121,7 @@ curl -b cookies.txt localhost:8080/tasks
 - **Single global `*sql.DB`** — fine here, but worth understanding *why*
   it's safe (connection pooling) once you're past the basics.
 - **No client-side route protection beyond the cookie** — anyone can
-  view `index.html`'s markup; every real check happens API-side via
-  `RequireAuth`, which is the correct place for it, but worth being able
-  to explain why in an interview.
+  view `dashboard.html`'s markup, and the redirect-if-not-logged-in
+  check happens in JS after the page loads. Every real check happens
+  API-side via `RequireAuth`, which is the correct place for it, but
+  worth being able to explain why in an interview.
