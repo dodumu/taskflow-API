@@ -48,12 +48,22 @@ func Init(path string) error {
 	return createTables()
 }
 
+// createTables runs CREATE TABLE IF NOT EXISTS for every table. Note
+// the "IF NOT EXISTS": this only creates tables that don't exist yet —
+// it does NOT alter an existing table's columns. If you already have a
+// taskflow.db from before the users table gained first_name/last_name/
+// email/date_of_birth, delete that file (or add a proper migration)
+// rather than expecting this to patch it in place.
 func createTables() error {
 	schema := `
 	CREATE TABLE IF NOT EXISTS users (
 		id            INTEGER PRIMARY KEY AUTOINCREMENT,
 		username      TEXT NOT NULL UNIQUE,
 		password_hash TEXT NOT NULL,
+		first_name    TEXT NOT NULL,
+		last_name     TEXT NOT NULL,
+		email         TEXT NOT NULL UNIQUE,
+		date_of_birth TEXT NOT NULL,
 		created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 	);
 

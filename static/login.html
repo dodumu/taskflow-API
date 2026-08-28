@@ -20,10 +20,14 @@
     <p class="tagline">Sign in to see your board.</p>
 
     <form id="login-form" class="auth-form">
-      <label for="login-username">Username</label>
-      <input id="login-username" name="username" type="text" autocomplete="username" required />
-      <label for="login-password">Password</label>
-      <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+      <label for="login-username">
+        <span>Username</span>
+        <input id="login-username" name="username" type="text" autocomplete="username" required />
+      </label>
+      <label for="login-password">
+        <span>Password</span>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+      </label>
       <button type="submit" class="btn btn-primary">Sign in</button>
     </form>
 

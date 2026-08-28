@@ -31,8 +31,16 @@ function initRegisterPage() {
     const form = e.target;
     const username = form.username.value.trim();
     const password = form.password.value;
+    const payload = {
+      username,
+      password,
+      first_name: form.first_name.value.trim(),
+      last_name: form.last_name.value.trim(),
+      email: form.email.value.trim(),
+      date_of_birth: form.date_of_birth.value,
+    };
 
-    const res = await api("/register", { method: "POST", body: JSON.stringify({ username, password }) });
+    const res = await api("/register", { method: "POST", body: JSON.stringify(payload) });
     if (!res.ok) {
       showAuthError((await res.text()) || "Could not create that account.");
       return;

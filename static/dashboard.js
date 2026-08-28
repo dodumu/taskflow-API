@@ -12,11 +12,8 @@ let tasksById = new Map();
 // bouncing straight to /login.html keeps the experience honest.
 
 async function guardPage() {
-  const user = await getSession();
-  if (!user) {
-    window.location.href = "/login.html";
-    return;
-  }
+  const user = await requireSession();
+  if (!user) return; // requireSession already redirected to /login.html
   document.getElementById("username-display").textContent = "@" + user.username;
   loadTasks();
 }

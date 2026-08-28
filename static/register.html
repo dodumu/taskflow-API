@@ -14,16 +14,43 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <main class="auth-view">
-  <div class="auth-card">
+  <div class="auth-card auth-card-wide">
     <a href="/" class="brand auth-brand-link">Task<span class="brand-accent">Flow</span></a>
     <h1 class="auth-title">Create an account</h1>
-    <p class="tagline">Takes about ten seconds — no email required.</p>
+    <p class="tagline">A few details, then straight to your board.</p>
 
     <form id="register-form" class="auth-form">
-      <label for="register-username">Username</label>
-      <input id="register-username" name="username" type="text" autocomplete="username" required minlength="3" />
-      <label for="register-password">Password</label>
-      <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="6" required />
+      <div class="field-row">
+        <label for="register-first-name">
+          <span>First name</span>
+          <input id="register-first-name" name="first_name" type="text" autocomplete="given-name" required />
+        </label>
+        <label for="register-last-name">
+          <span>Last name</span>
+          <input id="register-last-name" name="last_name" type="text" autocomplete="family-name" required />
+        </label>
+      </div>
+
+      <label for="register-email">
+        <span>Email</span>
+        <input id="register-email" name="email" type="email" autocomplete="email" required />
+      </label>
+
+      <label for="register-dob">
+        <span>Date of birth</span>
+        <input id="register-dob" name="date_of_birth" type="date" autocomplete="bday" required />
+      </label>
+
+      <label for="register-username">
+        <span>Username</span>
+        <input id="register-username" name="username" type="text" autocomplete="username" required minlength="3" />
+      </label>
+
+      <label for="register-password">
+        <span>Password</span>
+        <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="6" required />
+      </label>
+
       <button type="submit" class="btn btn-primary">Create account</button>
     </form>
 

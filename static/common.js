@@ -25,12 +25,26 @@ function showToast(message) {
   showToast._t = setTimeout(() => { toast.hidden = true; }, 3500);
 }
 
-// Returns the logged-in user ({id, username}) or null. Every page uses
-// this to decide where the visitor is allowed to be.
+// Returns the logged-in user ({id, username, first_name, ...}) or
+// null. Every page uses this to decide where the visitor is allowed
+// to be.
 async function getSession() {
   try {
     const res = await api("/me");
     if (res.ok) return res.json();
   } catch (_) { /* treat network errors as "not logged in" */ }
   return null;
+}
+
+// For pages that require a logged-in user (dashboard, profile): fetch
+// the session and redirect to /login.html if there isn't one. Returns
+// the user object on success, or null after redirecting — callers
+// should return immediately when this resolves to null.
+async function requireSession() {
+  const user = await getSession();
+  if (!user) {
+    window.location.href = "/login.html";
+    return null;
+  }
+  return user;
 }
