@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"taskflow-api/database"
-	"taskflow-api/middleware"
 	"taskflow-api/utils"
 )
 
@@ -143,23 +142,4 @@ func Logout(w http.ResponseWriter, r *http.Request) {
 	})
 
 	w.WriteHeader(http.StatusOK)
-}
-
-// Me handles GET /me — lets the frontend ask "who am I, if anyone?" on
-// page load, so a refresh doesn't force the user back to the login
-// screen while their session cookie is still valid. It also doubles as
-// the data source for the profile page, so it returns the full profile
-// rather than just id/username.
-func Me(w http.ResponseWriter, r *http.Request) {
-	user, _ := middleware.UserFromContext(r)
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]any{
-		"id":            user.ID,
-		"username":      user.Username,
-		"first_name":    user.FirstName,
-		"last_name":     user.LastName,
-		"email":         user.Email,
-		"date_of_birth": user.DateOfBirth,
-		"created_at":    user.CreatedAt,
-	})
 }

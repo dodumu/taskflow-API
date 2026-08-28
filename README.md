@@ -128,7 +128,7 @@ curl -b cookies.txt localhost:8080/tasks
 curl -b cookies.txt localhost:8080/me
 ```
 
-## Things worth revisiting as you learn
+## Possible improvements I can apply
 
 - **No input length/format validation yet** — e.g. `status` and
   `priority` accept any string, not just an allowed set (the frontend
@@ -144,8 +144,7 @@ curl -b cookies.txt localhost:8080/me
   `database/sessions.go` but nothing schedules it (a background
   goroutine with `time.Ticker`, or a cron-style call at startup, would
   do it).
-- **Single global `*sql.DB`** — fine here, but worth understanding *why*
-  it's safe (connection pooling) once you're past the basics.
+
 - **No client-side route protection beyond the cookie** — anyone can
   view `dashboard.html`'s or `profile.html`'s markup, and the
   redirect-if-not-logged-in check happens in JS after the page loads.
